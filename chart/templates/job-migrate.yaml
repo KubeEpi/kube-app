@@ -1,0 +1,57 @@
+{{- if .Values.migrations.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "sample-app.fullname" . }}-migrate
+  labels: {{- include "sample-app.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  backoffLimit: 4
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels: {{- include "sample-app.labels" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: wait-for-db
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          command:
+            - bash
+            - -c
+            - until (echo > /dev/tcp/$DB_HOST/$DB_PORT) 2>/dev/null; do echo "waiting for $DB_HOST:$DB_PORT"; sleep 2; done
+          envFrom:
+            - configMapRef:
+                name: {{ include "sample-app.fullname" . }}-config
+      containers:
+        - name: migrate
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          command:
+            - bash
+            - -c
+            - |
+              set -e
+              php artisan migrate --force
+              {{- if .Values.migrations.seed }}
+              php artisan db:seed --force
+              {{- end }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "sample-app.fullname" . }}-config
+          env:
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.app.existingSecret }}
+                  key: APP_KEY
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.app.existingSecret }}
+                  key: mysql-password
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+{{- end }}
