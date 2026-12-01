@@ -1,0 +1,61 @@
+nameOverride: ""
+replicaCount: 1
+
+image:
+  repository: "sample-app"
+  tag: dev
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+app:
+  env: production
+  debug: false
+  # Secret portant APP_KEY, mysql-password, mysql-root-password.
+  # Jamais en clair dans Git : Sealed Secrets prendra le relais.
+  existingSecret: sample-app-secret
+
+db:
+  host: ""
+  port: 3306
+  database: app_database
+  username: app_user
+
+migrations:
+  enabled: true
+  seed: true
+
+antiAffinity: preferred
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+probes:
+  readinessPath: /
+  initialDelaySeconds: 5
+
+services:
+  port: 80
+
+ingress:
+  enabled: false
+  className: traefik
+  host: ""
+  tls:
+    enabled: false
+    issuerRef: ""
+
+mysql:
+  enabled: true
+  architecture: standalone
+  auth:
+    database: "app_database"
+    user: "app_user"
+    existingSecret: sample-app-secret
+  primary:
+    persistence:
+      enabled: false
