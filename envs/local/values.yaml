@@ -10,6 +10,13 @@ app:
   env: local
   debug: true
 
+sealedSecret:
+enabled: true
+encryptedData:
+  APP_KEY: AgBv7k2...
+  mysql-password: AgCx9m...
+  mysql-root-password: AgDd4p...
+
 migrations:
   enabled: true
   seed: true

@@ -14,6 +14,10 @@ app:
   # Jamais en clair dans Git : Sealed Secrets prendra le relais.
   existingSecret: sample-app-secrets
 
+sealedSecret:
+  enabled: false
+  encryptedData: {}
+
 db:
   host: ""
   port: 3306
