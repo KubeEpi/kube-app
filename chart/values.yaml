@@ -52,10 +52,14 @@ ingress:
 mysql:
   enabled: true
   architecture: standalone
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/mysql
+    tag: 9.4.0-debian-12-r1
   auth:
-    database: "app_database"
-    user: "app_user"
-    existingSecret: sample-app-secret
+    database: app_database
+    username: app_user
+    existingSecret: sample-app-secrets
   primary:
     persistence:
       enabled: false
