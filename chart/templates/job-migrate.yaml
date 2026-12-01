@@ -5,6 +5,8 @@ metadata:
   name: {{ include "sample-app.fullname" . }}-migrate
   labels: {{- include "sample-app.labels" . | nindent 4 }}
   annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
     argocd.argoproj.io/sync-wave: "1"
 spec:
   backoffLimit: 4

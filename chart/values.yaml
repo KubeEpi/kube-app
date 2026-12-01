@@ -22,7 +22,7 @@ db:
 
 migrations:
   enabled: true
-  seed: true
+  seed: false
 
 antiAffinity: preferred
 
