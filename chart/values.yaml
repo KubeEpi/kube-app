@@ -12,7 +12,7 @@ app:
   debug: false
   # Secret portant APP_KEY, mysql-password, mysql-root-password.
   # Jamais en clair dans Git : Sealed Secrets prendra le relais.
-  existingSecret: sample-app-secret
+  existingSecret: sample-app-secrets
 
 db:
   host: ""
@@ -38,7 +38,7 @@ probes:
   readinessPath: /
   initialDelaySeconds: 5
 
-services:
+service:
   port: 80
 
 ingress:
