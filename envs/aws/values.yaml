@@ -1,0 +1,40 @@
+replicaCount: 2
+antiAffinity: required          # réplicas sur des nœuds différents
+
+image:
+  repository: <REGISTRY-PRIVE>/sample-app
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+imagePullSecrets:
+  - name: registry-credentials
+
+app:
+  env: production
+  debug: false
+
+migrations:
+  enabled: true
+  seed: false                   # pas de seed en prod
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+ingress:
+  enabled: true
+  className: traefik
+  host: app.<IP-PUBLIQUE-KUBE-1>.sslip.io
+  tls:
+    enabled: true
+    issuerRef: letsencrypt-prod
+
+mysql:
+  primary:
+    persistence:
+      enabled: true
+      storageClass: efs-sc
+      size: 8Gi
